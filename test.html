@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Adaptive Learning Platform — Single File Demo</title>
+  <!-- Tailwind CDN for quick styling -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js for analytics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    /* Small helper styles */
+    .content-box { min-height: 10rem; }
+    .masked { background: linear-gradient(90deg,#f3f4f6,#e5e7eb); padding: 0 .25rem; border-radius: .125rem; }
+  </style>
+</head>
+<body class="bg-gray-50 text-gray-800">
+  <div class="max-w-6xl mx-auto p-6">
+    <header class="mb-6">
+      <h1 class="text-3xl font-semibold">Adaptive Learning Platform — Demo (HTML + JS)</h1>
+      <p class="text-gray-600">Single-file prototype with document input, automatic quiz generation, progress tracking and simple AI recommendations placeholder.</p>
+    </header>
+
+    <main class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <!-- Left: Document processing -->
+      <section class="col-span-1 lg:col-span-2 bg-white p-4 rounded-lg shadow">
+        <h2 class="font-semibold text-xl mb-2">1) Document input & processing</h2>
+        <div class="grid sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-sm font-medium">Upload a text file (.txt) or paste content</label>
+            <input id="fileInput" type="file" accept=".txt" class="mt-2 block w-full" />
+            <textarea id="textInput" class="mt-3 w-full h-40 p-3 border rounded content-box" placeholder="Or paste text here..."></textarea>
+            <div class="flex gap-2 mt-3">
+              <button id="analyzeBtn" class="px-3 py-2 bg-indigo-600 text-white rounded">Analyze</button>
+              <button id="quizBtn" class="px-3 py-2 bg-green-600 text-white rounded">Generate Quiz</button>
+              <button id="clearBtn" class="px-3 py-2 bg-gray-200 rounded">Clear</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-sm font-medium">Document insights</label>
+            <div id="insights" class="mt-2 p-3 border rounded h-40 overflow-auto bg-gray-50"></div>
+            <div class="mt-3">
+              <label class="block text-sm font-medium">AI Recommendation (demo)</label>
+              <div id="recommendation" class="mt-2 p-3 border rounded bg-white min-h-[4rem]">No recommendations yet.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <h3 class="font-medium">Generated Quiz</h3>
+          <div id="quizArea" class="mt-2 p-3 border rounded bg-white min-h-[6rem]"></div>
+          <div id="quizActions" class="mt-3 hidden">
+            <button id="submitQuiz" class="px-3 py-2 bg-indigo-600 text-white rounded">Submit Answers</button>
+            <button id="saveProgress" class="px-3 py-2 bg-yellow-500 text-white rounded">Save Progress</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Analytics -->
+      <aside class="bg-white p-4 rounded-lg shadow">
+        <h2 class="font-semibold text-xl mb-2">Progress Analytics</h2>
+        <canvas id="scoreChart" width="300" height="200"></canvas>
+        <div class="mt-3">
+          <button id="resetProgress" class="px-3 py-2 bg-red-500 text-white rounded">Reset Progress</button>
+        </div>
+      </aside>
+    </main>
+
+    <footer class="mt-6 text-sm text-gray-600">
+      <p>Note: This is a client-side demo. For production, move heavy text processing & AI calls to a backend (server) and secure API keys. See comments inside the code for integration pointers.</p>
+    </footer>
+  </div>
+
+  <script>
+    /*********************
+     * Utility functions
+     *********************/
+    function readFileAsText(file){
+      return new Promise((res, rej) => {
+        const r = new FileReader();
+        r.onload = e => res(e.target.result);
+        r.onerror = e => rej(e);
+        r.readAsText(file);
+      });
+    }
+
+    function tokenizeWords(text){
+      return text
+        .replace(/[\n\r]+/g, ' ')
+        .replace(/[^\w\s']/g, ' ')
+        .toLowerCase()
+        .split(/\s+/)
+        .filter(Boolean);
+    }
+
+    function
